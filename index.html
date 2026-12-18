@@ -242,61 +242,48 @@
         // Option 2: Apply Rule (Prefixing and Zero-padding)
         const selectedSem = document.querySelector('input[name="semester"]:checked').value;
 
+        // Regular student prefixes
+        const regularPrefixMap = {
+          '1st': '0126AL261',
+          '3rd': '0126AL251',
+          '5th': '0126AL241',
+          '7th': '0126AL231'
+        };
+
+        // Lateral entry (D) student prefixes
+        const diplomaPrefixMap = {
+          '1st': '0126AL263',
+          '3rd': '0126AL263',
+          '5th': '0126AL253',
+          '7th': '0126AL243'
+        };
+
         const formattedItems = items.map(item => {
-          const num = parseInt(item, 10);
-          
-          // If value is not a pure number, return original value as fallback
-          if (isNaN(num)) {
+          // Matches optional letter prefix (e.g., "D") + digits (e.g., "01")
+          const match = item.match(/^([A-Za-z]*)(\d+)$/);
+
+          // If it doesn't match (e.g., a regular name), return unchanged
+          if (!match) {
             return item;
           }
 
-          const numStr = item;
+          const letterPrefix = match[1].toUpperCase();
+          const digits = parseInt(match[2], 10);
 
-          if (selectedSem === '3rd') {
-            // 3rd Sem Rules
-            if (num <= 9) {
-              return `0126AL25100${numStr}`;
-            } else if (num <= 99) {
-              return `0126AL2510${numStr}`;
-            } else {
-              return `0126AL251${numStr}`;
-            }
-          } 
-            else if (selectedSem === '1st') {
-            // 1st Sem Rules
-            if (num <= 9) {
-              return `0126AL26100${numStr}`;
-            } else if (num <= 99) {
-              return `0126AL2610${numStr}`;
-            } else {
-              return `0126AL261${numStr}`;
-            }
+          if (letterPrefix === 'D') {
+            const dPrefix = diplomaPrefixMap[selectedSem] || '0126AL263';
+            const paddedD = String(digits).padStart(2, '0'); // D01, D02, D12
+            return `${dPrefix}D${paddedD}`;
           }
-           else if (selectedSem === '5th') {
-            // 5th Sem Rules
-            if (num <= 9) {
-              return `0126AL24100${numStr}`;
-            } else if (num <= 99) {
-              return `0126AL2410${numStr}`;
-            } else {
-              return `0126AL241${numStr}`;
-            }
-          }else {
-            // 7th Sem Rules
-            if (num <= 9) {
-              return `0126AL23100${numStr}`;
-            } else if (num <= 99) {
-              return `0126AL2310${numStr}`;
-            } else {
-              return `0126AL231${numStr}`;
-            }
-          }
+
+          const rPrefix = regularPrefixMap[selectedSem] || '0126AL231';
+          const paddedR = String(digits).padStart(3, '0'); // 001, 012, 105
+          return `${rPrefix}${letterPrefix}${paddedR}`;
         });
 
         outputResult.textContent = formattedItems.join(', ');
         outputCount.textContent = formattedItems.length;
       }
-
       // Reveal result block
       outputSection.classList.remove('hidden');
     }
